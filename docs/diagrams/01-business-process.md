@@ -10,7 +10,7 @@ Last reviewed: 2026-11-28 · commit `6fcf232`
 flowchart LR
   PUSH["push to main"] --> CI["CI: shared Node workflow + security scan"]
   PUSH -->|"Vercel Git link deploys main, verified 2026-11-28"| VERCEL["Vercel project"]
-  VERCEL -->|"production = main HEAD b40375c, latest deploy via Vercel CLI, verified 2026-11-28"| SITE["live site"]
+  VERCEL -->|"production = main HEAD b40375c, latest deploy via Vercel Git, verified 2026-11-28"| SITE["live site"]
   SITE --> PAGE["app/page.tsx client page, as in main"]
   PAGE --> LOAD{"localStorage comments-v1 readable and a JSON list?"}
   LOAD -->|"no: nothing saved, bad JSON or not a list"| SEED["2 sample comments"]
