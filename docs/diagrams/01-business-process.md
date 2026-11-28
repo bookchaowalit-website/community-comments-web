@@ -12,19 +12,23 @@ flowchart LR
   PUSH -. "no auto deploy: Git link names old repo [ต้องยืนยัน]" .-> VERCEL["Vercel project"]
   OWNER["owner runs Vercel CLI deploy, separate from CI"] --> VERCEL
   VERCEL --> SITE["live site"]
-  SITE --> PAGE["app/page.tsx client page"]
-  PAGE --> LOAD{"localStorage comments-v1 readable and valid?"}
-  LOAD -->|"no, bad JSON or foreign data"| SEED["2 sample comments"]
-  LOAD -->|yes| LIST["saved queue via parseComments, malformed dropped"]
+  SITE -. "live lags main until Git relink, 5d4675c on 2026-10-23 [ต้องยืนยัน]" .-> PAGE["app/page.tsx client page, as in main"]
+  PAGE --> LOAD{"localStorage comments-v1 readable and a JSON list?"}
+  LOAD -->|"no: nothing saved, bad JSON or not a list"| SEED["2 sample comments"]
+  LOAD -->|yes| LIST["saved queue via parseComments, malformed dropped; none valid shows an empty queue"]
   SEED --> VIEW["filter All, Pending, Approved, Spam with counts; search author and text"]
   LIST --> VIEW
   VIEW --> ADD{"author filled?"}
   ADD -->|no| NOOP["same list returned, nothing written"]
-  ADD -->|yes| WRITE["addComment: new comment first, empty text becomes No note added."]
+  ADD -->|yes| ADDN["addComment: new comment first, empty text becomes No note added."]
+  ADDN --> WRITE["save queue"]
   VIEW --> RM["Delete, toast with Undo: restoreComment"]
-  RM --> WRITE
-  WRITE --> TABS["storage event refreshes other tabs"]
-  WRITE -->|"storage blocked or full"| MEM["kept in memory for this visit only"]
+  RM --> DEL["remove: saved queue minus this comment"]
+  DEL --> WRITE
+  DEL --> UNDO["Undo in toast: restoreComment puts it back"]
+  UNDO --> WRITE
+  WRITE -->|"localStorage write ok"| TABS["storage event refreshes other tabs"]
+  WRITE -->|"storage blocked or full"| MEM["kept in memory for this tab only, no storage event"]
   PAGE -. "error, only if NEXT_PUBLIC_SENTRY_DSN set" .-> SENTRY["Sentry, errors only: beforeSend drops request, user, breadcrumbs, extra, stack vars and URL queries"]
   MCPCALL["MCP client POST /api/mcp"] --> MCP{"method"}
   MCP -->|"initialize, tools/list, tools/call list_comments or count_by_status"| TOOLS["list_comments and count_by_status over the 2 samples"]
