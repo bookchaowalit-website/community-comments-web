@@ -4,7 +4,7 @@ A browser-only moderation demo: a queue of comments (two samples to start) you c
 Approved, Spam), search by author or text, add to (author, text, status) and delete. The list is kept in this
 browser's localStorage.
 
-Live: https://comments.bookchaowalit.com (deployed by Vercel CLI; it can lag `main`, see `PRODUCT.md`).
+Live: https://comments.bookchaowalit.com (Vercel project Git-linked to `main`, a push to `main` starts a deploy; see `PRODUCT.md`).
 
 ## What it does not do
 
